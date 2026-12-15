@@ -224,7 +224,7 @@ PANEL <- list(
       # tissue remodelling and fibrosis
       "CEMIP", "PDGFRB", "TNC", "MMP1", "COL5A3", "PLAU", "F13A1",
       # interferon and antiviral
-      "STAT1", "CXCL9", "DDX58", "MX1", "OAS2",
+      "STAT1", "CXCL9", "DDX58", "MX1", "OAS2", "IRF4", 
       # inflammasome, autophagy, apoptosis
       "NLRP3", "CASP9", "ULK1", "LACC1", "SERPINB1",
       # immunoregulatory and metabolic
@@ -232,7 +232,13 @@ PANEL <- list(
       # adhesion and transcriptional
       "ITGA6", "PKNOX2",
       # the two to watch, see the note above
-      "FCAR", "IGHM"
+      "FCAR", "IGHM",
+      # transcription factors
+      "RUNX1",
+      # interferon response
+      "MNDA",
+      # MHC members
+      "CIITA"
     )
   )
 )

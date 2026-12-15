@@ -64,6 +64,7 @@
 #   differing together is consistent support, not independent replication.
 #   With 8 animals the smallest possible exact p is 0.029, and a Spearman
 #   correlation needs |rho| of about 0.74 to reach p < 0.05.
+#   The verdict of a family counts its EXPRESSED members only.
 #   The vendor's RNA tables for the cell types in VENDOR_SUSPECT were found
 #   mislabelled by ARC_09; their columns are kept but flagged.
 #
@@ -506,7 +507,9 @@ for (i in seq_len(nrow(FAMS))) {
   # The across-cell-types row has no edgeR test; its exact p and logCPM difference stand in.
   tt[, eff := fifelse(is.na(logFC), diff_logcpm, logFC)]
   tt[, pp := fifelse(celltype == TOK_ADJ, p_exact, p)]
-  tt[, differs := !is.na(pp) & pp < P_SHOW]
+  # Only EXPRESSED members count toward the verdict. A member below the detection
+  # cut-off can reach p < 0.05 on a handful of counts and would label the family.
+  tt[, differs := expressed & !is.na(pp) & pp < P_SHOW]
   tt[, supports := differs & sign(eff) == expect_sign]
   tt[, opposes := differs & sign(eff) == -expect_sign]
   e <- tt[expressed == TRUE][order(-detect)]
@@ -594,10 +597,12 @@ say("  row), so the number is the difference in mean logCPM and there is no edge
 if (nrow(LINK)) {
   subh("question 3: the strongest links between a TF's expression and its motif's score")
   say("  rho = Spearman across the libraries, same cell type. Positive = libraries with more of the TF have")
-  say("  more accessible motif regions. Only expressed TFs; the 15 largest |rho|.")
+  say("  more accessible motif regions. Only expressed TFs; the 15 largest |rho|. p is shown no smaller than 0.001.")
+  say("  With this many correlations the largest ones arise by chance (see the count above); the ones that")
+  say("  matter are those for a family in the cell type where its motif was reported, in the family blocks.")
   top <- LINK[expressed == TRUE][order(-abs(spearman))]
   for (i in seq_len(min(nrow(top), 15L))) say(sprintf("    %-18s %-9s %-22s rho %+.2f  p %.3f  (n %d)%s", substr(top$family[i], 1, 18), top$tf[i],
-                                                       substr(top$celltype_display[i], 1, 22), top$spearman[i], top$p_spearman[i], top$n_libs[i],
+                                                       substr(top$celltype_display[i], 1, 22), top$spearman[i], max(top$p_spearman[i], 0.001), top$n_libs[i],
                                                        if (top$repressor[i]) "  [repressor]" else ""))
 }
 
